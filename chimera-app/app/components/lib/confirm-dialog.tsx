@@ -28,10 +28,12 @@ export function ConfirmDialog({
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
       <AlertDialogTrigger render={trigger as React.ReactElement} />
-      <AlertDialogContent>
+      <AlertDialogContent className="w-max! max-w-[calc(100vw-2rem)]! sm:max-w-[calc(100vw-2rem)]!">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogDescription className="wrap-break-word">
+            {description}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>{children}</AlertDialogFooter>
       </AlertDialogContent>
