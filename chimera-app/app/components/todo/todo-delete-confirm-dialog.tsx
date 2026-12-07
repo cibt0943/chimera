@@ -51,6 +51,7 @@ export function TodoDeleteConfirmDialog({
       <AlertDialogAction
         variant="destructive"
         onClick={async () => {
+          onOpenChange?.(false)
           await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
           fetcher.submit({ redirectUrl }, { method: 'delete', action })
         }}

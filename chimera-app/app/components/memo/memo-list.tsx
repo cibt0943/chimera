@@ -61,8 +61,9 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
   // 編集・削除するメモ
   const [actionMemo, setActionMemo] = React.useState<Memo | undefined>()
 
-  // 削除用ダイアログの表示・非表示
-  const [isOpenDeleteDialog, setIsOpenDeleteDialog] = React.useState(false)
+  // 削除確認用ダイアログの表示・非表示
+  const [isOpenDeleteConfirmDialog, setIsOpenDeleteConfirmDialog] =
+    React.useState(false)
 
   // メモ一覧要素参照用
   const memosRef = React.useRef<HTMLDivElement>(null)
@@ -144,15 +145,15 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       })
   }
 
-  // 選択行のメモ削除ダイアログを開く
+  // 選択行のメモ削除確認ダイアログを開く
   function openSelectedMemoDeleteDialog() {
     selectedMemo && openDeleteMemoDialog(selectedMemo)
   }
 
-  // メモ削除ダイアログを開く
+  // メモ削除確認ダイアログを開く
   function openDeleteMemoDialog(memo: Memo) {
     setActionMemo(memo)
-    setIsOpenDeleteDialog(true)
+    setIsOpenDeleteConfirmDialog(true)
   }
 
   // ドラッグ&ドロップによるメモの表示順変更
@@ -279,7 +280,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       preventDefault: true,
       ignoreEventWhen: (event) => {
         // ダイアログが開いている場合は何もしない
-        if (isOpenDeleteDialog) return true
+        if (isOpenDeleteConfirmDialog) return true
         const target = event.target as HTMLElement
         const tagName = target.tagName.toLowerCase()
         if (tagName === 'body') return false
@@ -367,8 +368,8 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       <MemoDeleteConfirmDialog
         memo={actionMemo}
         redirectUrl={MEMO_URL}
-        isOpen={isOpenDeleteDialog}
-        onOpenChange={setIsOpenDeleteDialog}
+        isOpen={isOpenDeleteConfirmDialog}
+        onOpenChange={setIsOpenDeleteConfirmDialog}
       />
     </>
   )

@@ -101,13 +101,14 @@ export function TodoTable({ todos, showId }: TodoTableProps) {
   // 編集・削除するタスク
   const [actionViewTodo, setActionViewTodo] = React.useState<ViewTodo>()
 
-  // 削除用ダイアログの表示・非表示
-  const [isOpenDeleteDialog, setIsOpenDeleteDialog] = React.useState(false)
+  // 削除確認用ダイアログの表示・非表示
+  const [isOpenDeleteConfirmDialog, setIsOpenDeleteConfirmDialog] =
+    React.useState(false)
 
   // tbody要素参照用
   const tBodyRef = React.useRef<HTMLTableSectionElement>(null)
 
-  const hotkeysEnabled = !(isLoading || isOpenDeleteDialog || showId)
+  const hotkeysEnabled = !(isLoading || isOpenDeleteConfirmDialog || showId)
 
   const table = useReactTable({
     data: viewTodos,
@@ -170,7 +171,7 @@ export function TodoTable({ todos, showId }: TodoTableProps) {
   // タスク削除ダイアログを開く
   function openDeleteTodoDialog(viewTodo: ViewTodo) {
     setActionViewTodo(viewTodo)
-    setIsOpenDeleteDialog(true)
+    setIsOpenDeleteConfirmDialog(true)
   }
 
   // 並び順を変更できない場合のトースト表示
@@ -499,14 +500,14 @@ export function TodoTable({ todos, showId }: TodoTableProps) {
       <TodoDeleteConfirmDialogMemo
         todo={actionViewTodo}
         redirectUrl={TODO_URL}
-        isOpen={isOpenDeleteDialog}
-        onOpenChange={setIsOpenDeleteDialog}
+        isOpen={isOpenDeleteConfirmDialog}
+        onOpenChange={setIsOpenDeleteConfirmDialog}
       />
     </div>
   )
 }
 
-// タスク削除ダイアログのメモ化
+// タスク削除確認ダイアログのメモ化
 const TodoDeleteConfirmDialogMemo = React.memo(
   (props: TodoDeleteConfirmDialogProps) => {
     return <TodoDeleteConfirmDialog {...props} />
