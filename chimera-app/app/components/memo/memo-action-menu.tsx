@@ -66,6 +66,9 @@ export function MemoActionMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={<Button variant="ghost" className={buttonClassName} />}
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={(event) => event.stopPropagation()}
+        onKeyDown={(event) => event.stopPropagation()}
       >
         <LuEllipsis />
         <span className="sr-only">Open menu</span>
