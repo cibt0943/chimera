@@ -29,12 +29,12 @@ export default function Task({ loaderData }: Route.ComponentProps) {
   const [isOpenDialog, setIsOpenDialog] = React.useState(true)
   const location = useLocation()
   const navigate = useNavigate()
-  const redirectUrl = `${EVENT_URL}${location.search}`
+  const returnUrl = `${EVENT_URL}${location.search}`
 
   const onOpenChange = (open: boolean) => {
     setIsOpenDialog(open)
     if (open) return
-    navigate(redirectUrl)
+    navigate(returnUrl)
   }
 
   return (
@@ -42,7 +42,7 @@ export default function Task({ loaderData }: Route.ComponentProps) {
       task={task}
       isOpen={isOpenDialog}
       onOpenChange={onOpenChange}
-      redirectUrl={redirectUrl}
+      returnUrl={returnUrl}
     />
   )
 }

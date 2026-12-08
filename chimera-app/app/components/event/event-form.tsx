@@ -29,11 +29,11 @@ import { Event, EventSchema, EventSchemaType } from '~/types/events'
 
 export interface EventFormProps {
   event: Event | undefined
-  redirectUrl: string
+  returnUrl: string
   onSubmit?: () => void
 }
 
-export function EventForm({ event, redirectUrl, onSubmit }: EventFormProps) {
+export function EventForm({ event, returnUrl, onSubmit }: EventFormProps) {
   const { t } = useTranslation()
   const fetcher = useFetcher()
 
@@ -162,11 +162,11 @@ export function EventForm({ event, redirectUrl, onSubmit }: EventFormProps) {
           <InputConform meta={fields.location} type="text" />
           <FormMessage message={fields.location.errors} />
         </FormItem>
-        <input type="hidden" name="redirectUrl" value={redirectUrl} />
+        <input type="hidden" name="returnUrl" value={returnUrl} />
         <FormFooter className="sm:justify-between">
           <div>
             {event?.id && (
-              <EventDeleteButton event={event} redirectUrl={redirectUrl} />
+              <EventDeleteButton event={event} returnUrl={returnUrl} />
             )}
           </div>
           <Button type="submit" disabled={fetcher.state !== 'idle'}>

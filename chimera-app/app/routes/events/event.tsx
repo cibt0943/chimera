@@ -44,8 +44,8 @@ export async function action({ params, request }: Route.ActionArgs) {
     location: data.location ?? '',
   })
 
-  const redirectUrl = formData.get('redirectUrl')?.toString() ?? EVENT_URL
-  return redirect(redirectUrl)
+  const returnUrl = formData.get('returnUrl')?.toString() ?? EVENT_URL
+  return redirect(returnUrl)
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -68,12 +68,12 @@ export default function Event({ loaderData }: Route.ComponentProps) {
   const [isOpenDialog, setIsOpenDialog] = React.useState(true)
   const location = useLocation()
   const navigate = useNavigate()
-  const redirectUrl = `${EVENT_URL}${location.search}`
+  const returnUrl = `${EVENT_URL}${location.search}`
 
   const onOpenChange = (open: boolean) => {
     setIsOpenDialog(open)
     if (open) return
-    navigate(redirectUrl)
+    navigate(returnUrl)
   }
 
   return (
@@ -81,7 +81,7 @@ export default function Event({ loaderData }: Route.ComponentProps) {
       event={event}
       isOpen={isOpenDialog}
       onOpenChange={onOpenChange}
-      redirectUrl={redirectUrl}
+      returnUrl={returnUrl}
     />
   )
 }

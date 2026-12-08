@@ -16,14 +16,14 @@ import { TodoDeleteButton } from './todo-delete-button'
 
 export interface TodoBarFormDialogProps {
   todoBar: TodoBar | undefined
-  redirectUrl: string
+  returnUrl: string
   isOpen: boolean
   onOpenChange: (open: boolean) => void
 }
 
 export function TodoBarFormDialog({
   todoBar,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
 }: TodoBarFormDialogProps) {
@@ -57,13 +57,13 @@ export function TodoBarFormDialog({
           <TodoBarForm
             todoBar={todoBar}
             formId={formId}
-            redirectUrl={redirectUrl}
+            returnUrl={returnUrl}
           />
         </div>
         <DialogFooter className="sm:justify-between">
           <div>
             {todoBar && (
-              <TodoDeleteButton todo={todo} redirectUrl={redirectUrl} />
+              <TodoDeleteButton todo={todo} returnUrl={returnUrl} />
             )}
           </div>
           <Button type="submit" form={formId}>

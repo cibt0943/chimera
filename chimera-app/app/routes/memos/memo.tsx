@@ -49,8 +49,8 @@ export async function action({ params, request }: Route.ActionArgs) {
     related_date_all_day: Boolean(data.relatedDateAllDay),
   })
 
-  const redirectUrl = formData.get('redirectUrl')?.toString()
-  return redirectUrl ? redirect(redirectUrl) : { updatedMemo }
+  const returnUrl = formData.get('returnUrl')?.toString()
+  return returnUrl ? redirect(returnUrl) : { updatedMemo }
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -62,13 +62,13 @@ export default function Memo({ loaderData }: Route.ComponentProps) {
   const isLaptop = useMedia('(min-width: 1024px)', true)
   const [isOpenDialog, setIsOpenDialog] = React.useState(true)
   const navigate = useNavigate()
-  const redirectUrl = MEMO_URL
+  const returnUrl = MEMO_URL
 
   const onOpenChange = async (open: boolean) => {
     setIsOpenDialog(open)
     if (open) return
     await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-    navigate(redirectUrl)
+    navigate(returnUrl)
   }
 
   if (isLaptop) {
@@ -80,7 +80,7 @@ export default function Memo({ loaderData }: Route.ComponentProps) {
       memo={memo}
       isOpen={isOpenDialog}
       onOpenChange={onOpenChange}
-      redirectUrl={redirectUrl}
+      returnUrl={returnUrl}
     />
   )
 }

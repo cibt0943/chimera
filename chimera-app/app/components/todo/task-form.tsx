@@ -28,10 +28,10 @@ import {
 export interface TaskFormProps {
   task: Task | undefined
   formId: string
-  redirectUrl: string
+  returnUrl: string
 }
 
-export function TaskForm({ task, formId, redirectUrl }: TaskFormProps) {
+export function TaskForm({ task, formId, returnUrl }: TaskFormProps) {
   const { t } = useTranslation()
   const fetcher = useFetcher()
 
@@ -107,7 +107,7 @@ export function TaskForm({ task, formId, redirectUrl }: TaskFormProps) {
           <FormMessage message={fields.status.errors} />
         </FormItem>
         <input type="hidden" name="type" value={TodoType.TASK} />
-        <input type="hidden" name="redirectUrl" value={redirectUrl} />
+        <input type="hidden" name="returnUrl" value={returnUrl} />
       </FormItemGroup>
     </fetcher.Form>
   )

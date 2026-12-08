@@ -12,7 +12,7 @@ import { TodoType } from '~/types/todos'
 import { DeleteTodo } from '~/types/view-todos'
 
 export interface TodoDeleteConfirmDialogProps {
-  redirectUrl: string
+  returnUrl: string
   todo?: DeleteTodo
   isOpen?: boolean
   onOpenChange?: (open: boolean) => void
@@ -21,7 +21,7 @@ export interface TodoDeleteConfirmDialogProps {
 
 export function TodoDeleteConfirmDialog({
   todo,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
   children,
@@ -53,7 +53,7 @@ export function TodoDeleteConfirmDialog({
         onClick={async () => {
           onOpenChange?.(false)
           await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-          fetcher.submit({ redirectUrl }, { method: 'delete', action })
+          fetcher.submit({ returnUrl }, { method: 'delete', action })
         }}
       >
         {t('common.message.delete')}

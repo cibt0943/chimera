@@ -11,7 +11,7 @@ import { EventForm } from './event-form'
 
 export interface EventFormDialogProps {
   event: Event | undefined
-  redirectUrl: string
+  returnUrl: string
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   onSubmit?: () => void
@@ -19,7 +19,7 @@ export interface EventFormDialogProps {
 
 export function EventFormDialog({
   event,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
   onSubmit,
@@ -41,7 +41,7 @@ export function EventFormDialog({
         </DialogHeader>
         <EventForm
           event={event}
-          redirectUrl={redirectUrl}
+          returnUrl={returnUrl}
           onSubmit={onSubmit}
         />
       </DialogContent>

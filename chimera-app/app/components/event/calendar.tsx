@@ -53,7 +53,7 @@ export function Calendar({ defaultEvents }: CalendarProps) {
   const location = useLocation()
   const isLaptop = useMedia('(min-width: 1024px)')
   const controller = useCalendarController()
-  const redirectUrl = EVENT_URL + location.search
+  const returnUrl = EVENT_URL + location.search
 
   // 日付セット時の処理
   function handleDatesSet(arg: DatesSetInfo) {
@@ -238,12 +238,12 @@ export function Calendar({ defaultEvents }: CalendarProps) {
       </div>
       <EventFormDialogMemo
         event={actionEvent}
-        redirectUrl={redirectUrl}
+        returnUrl={returnUrl}
         isOpen={isOpenAddDialog}
         onOpenChange={async (open) => {
           setIsOpenAddDialog(open)
           if (open) return
-          navigate(redirectUrl)
+          navigate(returnUrl)
         }}
         onSubmit={() => setIsOpenAddDialog(false)} // 追加保存後にダイアログを閉じる
       />

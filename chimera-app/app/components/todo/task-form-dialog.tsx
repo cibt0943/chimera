@@ -16,14 +16,14 @@ import { TodoDeleteButton } from './todo-delete-button'
 
 export interface TaskFormDialogProps {
   task: Task | undefined
-  redirectUrl: string
+  returnUrl: string
   isOpen: boolean
   onOpenChange: (open: boolean) => void
 }
 
 export function TaskFormDialog({
   task,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
 }: TaskFormDialogProps) {
@@ -52,11 +52,11 @@ export function TaskFormDialog({
           <DialogDescription>{desc}</DialogDescription>
         </DialogHeader>
         <div className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4">
-          <TaskForm task={task} formId={formId} redirectUrl={redirectUrl} />
+          <TaskForm task={task} formId={formId} returnUrl={returnUrl} />
         </div>
         <DialogFooter className="sm:justify-between">
           <div>
-            {task && <TodoDeleteButton todo={todo} redirectUrl={redirectUrl} />}
+            {task && <TodoDeleteButton todo={todo} returnUrl={returnUrl} />}
           </div>
           <Button type="submit" form={formId}>
             {t('common.message.save')}

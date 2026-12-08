@@ -26,14 +26,14 @@ import { useMemoConform } from './memo-conform'
 export interface MemoFormProps {
   memo: Memo | undefined
   isAutoSave: boolean
-  redirectUrl: string
+  returnUrl: string
   editorClassName?: string
 }
 
 export function MemoForm({
   memo,
   isAutoSave,
-  redirectUrl,
+  returnUrl,
   editorClassName,
 }: MemoFormProps) {
   const { t } = useTranslation()
@@ -100,6 +100,7 @@ export function MemoForm({
   const formProps = getFormProps(form)
 
   const action = memo ? `${MEMO_URL}/${memo.id}` : MEMO_URL
+  const saveReturnUrl = isAutoSave ? '' : returnUrl
 
   return (
     <fetcher.Form
@@ -171,11 +172,11 @@ export function MemoForm({
           </ClientOnly>
           <FormMessage message={fields.relatedDate.errors} />
         </FormItem>
-        {/* 戻り先を切り替えるための値 */}
-        <input type="hidden" name="redirectUrl" value={redirectUrl} />
+        {/* 自動保存では画面遷移せず、削除時は戻り先を維持する */}
+        <input type="hidden" name="returnUrl" value={saveReturnUrl} />
         <FormFooter className="rounded-bl-none sm:justify-between">
           {memo ? (
-            <MemoActionButton memo={memo} redirectUrl={redirectUrl} />
+            <MemoActionButton memo={memo} returnUrl={returnUrl} />
           ) : (
             <div></div>
           )}

@@ -12,7 +12,7 @@ import { Memo } from '~/types/memos'
 
 export interface MemoDeleteConfirmDialogProps {
   memo: Memo | undefined
-  redirectUrl: string
+  returnUrl: string
   isOpen?: boolean
   onOpenChange?: (open: boolean) => void
   children?: React.ReactNode
@@ -20,7 +20,7 @@ export interface MemoDeleteConfirmDialogProps {
 
 export function MemoDeleteConfirmDialog({
   memo,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
   children,
@@ -30,8 +30,8 @@ export function MemoDeleteConfirmDialog({
 
   if (!memo) return null
 
-  const action = `${MEMO_URL}/${memo.id}/delete`
   const desc = `「${memo.title || t('memo.message.un_titled')}」${t('common.message.confirm_deletion')}`
+  const action = `${MEMO_URL}/${memo.id}/delete`
 
   return (
     <ConfirmDialog
@@ -46,8 +46,9 @@ export function MemoDeleteConfirmDialog({
       <AlertDialogAction
         variant="destructive"
         onClick={async () => {
+          onOpenChange?.(false)
           await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-          fetcher.submit({ redirectUrl }, { method: 'delete', action })
+          fetcher.submit({ returnUrl }, { method: 'delete', action })
         }}
       >
         {t('common.message.delete')}

@@ -499,7 +499,7 @@ export function TodoTable({ todos, showId }: TodoTableProps) {
       </div>
       <TodoDeleteConfirmDialogMemo
         todo={actionViewTodo}
-        redirectUrl={TODO_URL}
+        returnUrl={TODO_URL}
         isOpen={isOpenDeleteConfirmDialog}
         onOpenChange={setIsOpenDeleteConfirmDialog}
       />

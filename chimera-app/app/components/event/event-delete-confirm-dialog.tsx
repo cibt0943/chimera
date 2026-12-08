@@ -11,7 +11,7 @@ import { Event } from '~/types/events'
 
 export interface EventDeleteConfirmDialogProps {
   event: Event | undefined
-  redirectUrl: string
+  returnUrl: string
   isOpen?: boolean
   onOpenChange?: (open: boolean) => void
   children?: React.ReactNode
@@ -19,7 +19,7 @@ export interface EventDeleteConfirmDialogProps {
 
 export function EventDeleteConfirmDialog({
   event,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
   children,
@@ -44,7 +44,7 @@ export function EventDeleteConfirmDialog({
       <AlertDialogAction
         variant="destructive"
         onClick={() =>
-          fetcher.submit({ redirectUrl }, { method: 'delete', action })
+          fetcher.submit({ returnUrl }, { method: 'delete', action })
         }
       >
         {t('common.message.delete')}

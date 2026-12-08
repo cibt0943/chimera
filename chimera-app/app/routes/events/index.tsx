@@ -26,7 +26,7 @@ export async function action({ request }: Route.ActionArgs) {
   const loginInfo = await isAuthenticated(request)
 
   const formData = await request.formData()
-  const redirectUrl = formData.get('redirectUrl')?.toString() || EVENT_URL
+  const returnUrl = formData.get('returnUrl')?.toString() || EVENT_URL
 
   const submission = parseWithZod(formData, { schema: EventSchema })
   // クライアントバリデーションを行なってるのでここでsubmissionが成功しなかった場合はエラーを返す
@@ -46,7 +46,7 @@ export async function action({ request }: Route.ActionArgs) {
     location: location ?? '',
   })
 
-  return redirect(redirectUrl)
+  return redirect(returnUrl)
 }
 
 function getDispStartDayFromParams(request: Request): Date {

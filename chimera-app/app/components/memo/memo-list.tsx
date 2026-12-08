@@ -367,7 +367,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       </div>
       <MemoDeleteConfirmDialog
         memo={actionMemo}
-        redirectUrl={MEMO_URL}
+        returnUrl={MEMO_URL}
         isOpen={isOpenDeleteConfirmDialog}
         onOpenChange={setIsOpenDeleteConfirmDialog}
       />

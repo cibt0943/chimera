@@ -6,11 +6,11 @@ import { DeleteTodo } from '~/types/view-todos'
 import { TodoDeleteConfirmDialog } from './todo-delete-confirm-dialog'
 
 export interface TodoDeleteButtonProps {
-  redirectUrl: string
+  returnUrl: string
   todo?: DeleteTodo
 }
 
-export function TodoDeleteButton({ todo, redirectUrl }: TodoDeleteButtonProps) {
+export function TodoDeleteButton({ todo, returnUrl }: TodoDeleteButtonProps) {
   const { t } = useTranslation()
   // 削除確認用ダイアログの表示・非表示
   const [isOpenDeleteConfirmDialog, setIsOpenDeleteConfirmDialog] =
@@ -21,7 +21,7 @@ export function TodoDeleteButton({ todo, redirectUrl }: TodoDeleteButtonProps) {
   return (
     <TodoDeleteConfirmDialog
       todo={todo}
-      redirectUrl={redirectUrl}
+      returnUrl={returnUrl}
       isOpen={isOpenDeleteConfirmDialog}
       onOpenChange={setIsOpenDeleteConfirmDialog}
     >

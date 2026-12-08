@@ -94,8 +94,8 @@ export async function action({ params, request }: Route.ActionArgs) {
       throw new Response('Not Found', { status: 404 })
   }
 
-  const redirectUrl = formData.get('redirectUrl')?.toString() ?? TODO_URL
-  return redirect(redirectUrl)
+  const returnUrl = formData.get('returnUrl')?.toString() ?? TODO_URL
+  return redirect(returnUrl)
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -121,13 +121,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export default function Todo({ loaderData }: Route.ComponentProps) {
   const [isOpenDialog, setIsOpenDialog] = React.useState(true)
   const navigate = useNavigate()
-  const redirectUrl = TODO_URL
+  const returnUrl = TODO_URL
 
   const onOpenChange = async (open: boolean) => {
     setIsOpenDialog(open)
     if (open) return
     await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-    navigate(redirectUrl)
+    navigate(returnUrl)
   }
 
   switch (loaderData.todoType) {
@@ -137,7 +137,7 @@ export default function Todo({ loaderData }: Route.ComponentProps) {
           todoBar={loaderData.todoBar}
           isOpen={isOpenDialog}
           onOpenChange={onOpenChange}
-          redirectUrl={redirectUrl}
+          returnUrl={returnUrl}
         />
       )
     case TodoType.TASK:
@@ -146,7 +146,7 @@ export default function Todo({ loaderData }: Route.ComponentProps) {
           task={loaderData.task}
           isOpen={isOpenDialog}
           onOpenChange={onOpenChange}
-          redirectUrl={redirectUrl}
+          returnUrl={returnUrl}
         />
       )
     default:
