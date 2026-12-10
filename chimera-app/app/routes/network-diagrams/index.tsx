@@ -1,6 +1,6 @@
 // app/routes/network-diagrams/index.tsx
 import React from 'react'
-import { useDebounce } from '~/lib/hooks'
+import { useDebounce, useDialogState } from '~/lib/hooks'
 import { Link, Outlet } from 'react-router'
 import { ClientOnly } from 'remix-utils/client-only'
 import { useTranslation } from 'react-i18next'
@@ -46,6 +46,7 @@ export default function NetworkDiagramsIndex({
   // ダイアログは1つだけ外側でレンダリングする)
   const [deletingDiagram, setDeletingDiagram] =
     React.useState<NetworkDiagram | null>(null)
+  const deleteDialog = useDialogState()
 
   // フィルタリング後のネットワーク図一覧データ
   const dispDiagrams = React.useMemo(() => {
@@ -97,7 +98,10 @@ export default function NetworkDiagramsIndex({
                   <CardAction>
                     <NetworkDiagramActionMenu
                       networkDiagram={diagram}
-                      handleDeleteNetworkDiagram={setDeletingDiagram}
+                      handleDeleteNetworkDiagram={(targetDiagram) => {
+                        setDeletingDiagram(targetDiagram)
+                        deleteDialog.onOpenChange(true)
+                      }}
                     />
                   </CardAction>
                 </CardHeader>
@@ -124,8 +128,8 @@ export default function NetworkDiagramsIndex({
 
       <NetworkDiagramDeleteConfirmDialog
         networkDiagram={deletingDiagram ?? undefined}
-        isOpen={!!deletingDiagram}
-        onOpenChange={(open) => {
+        {...deleteDialog}
+        onOpenChangeComplete={(open) => {
           if (!open) setDeletingDiagram(null)
         }}
       />

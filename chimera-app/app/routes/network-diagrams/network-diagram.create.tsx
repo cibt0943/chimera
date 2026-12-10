@@ -1,8 +1,7 @@
 // app/routes/network-diagrams/network-diagram.create.tsx
-import * as React from 'react'
-import { redirect, useNavigate } from 'react-router'
+import { redirect } from 'react-router'
 import { parseWithZod } from '@conform-to/zod/v4'
-import { sleep } from '~/lib/utils'
+import { useRouteDialog } from '~/lib/hooks'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { addNetworkDiagram } from '~/models/network-diagram.server'
 import { NetworkDiagramFormDialog } from '~/components/network-diagrams/network-diagram-form-dialog'
@@ -26,22 +25,13 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function NetworkDiagramCreate() {
-  const [isOpenDialog, setIsOpenDialog] = React.useState(true)
-  const navigate = useNavigate()
-
-  const onOpenChange = async (open: boolean) => {
-    setIsOpenDialog(open)
-    if (open) return
-    await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-    navigate('/network-diagrams')
-  }
+  const dialog = useRouteDialog('/network-diagrams')
 
   return (
     <NetworkDiagramFormDialog
       networkDiagram={undefined}
       action="/network-diagrams/create"
-      isOpen={isOpenDialog}
-      onOpenChange={onOpenChange}
+      {...dialog}
     />
   )
 }

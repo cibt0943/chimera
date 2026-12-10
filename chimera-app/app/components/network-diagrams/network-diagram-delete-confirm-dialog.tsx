@@ -5,14 +5,12 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '~/components/ui/alert-dialog'
-import { sleep } from '~/lib/utils'
 import { ConfirmDialog } from '~/components/lib/confirm-dialog'
 import { NetworkDiagram } from '~/types/network-diagrams'
+import type { DialogState } from '~/lib/hooks'
 
-export interface NetworkDiagramDeleteConfirmDialogProps {
+export interface NetworkDiagramDeleteConfirmDialogProps extends Partial<DialogState> {
   networkDiagram?: NetworkDiagram
-  isOpen?: boolean
-  onOpenChange?: (open: boolean) => void
   children?: React.ReactNode
 }
 
@@ -20,16 +18,11 @@ export function NetworkDiagramDeleteConfirmDialog({
   networkDiagram,
   isOpen,
   onOpenChange,
+  onOpenChangeComplete,
   children,
 }: NetworkDiagramDeleteConfirmDialogProps) {
   const { t } = useTranslation()
   const fetcher = useFetcher<{ deletedDiagramId: string }>()
-
-  React.useEffect(() => {
-    if (fetcher.data?.deletedDiagramId === networkDiagram?.id) {
-      onOpenChange?.(false)
-    }
-  }, [fetcher.data, networkDiagram?.id, onOpenChange])
 
   if (!networkDiagram) return null
 
@@ -45,14 +38,16 @@ export function NetworkDiagramDeleteConfirmDialog({
       description={desc}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
       trigger={children}
     >
       <AlertDialogCancel>{t('common.message.cancel')}</AlertDialogCancel>
       <AlertDialogAction
         variant="destructive"
+        disabled={fetcher.state !== 'idle'}
         onClick={async () => {
-          await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-          fetcher.submit(null, { method: 'delete', action })
+          await fetcher.submit(null, { method: 'delete', action })
+          onOpenChange?.(false)
         }}
       >
         {t('common.message.delete')}

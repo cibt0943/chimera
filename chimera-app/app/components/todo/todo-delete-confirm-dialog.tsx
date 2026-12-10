@@ -6,16 +6,14 @@ import {
   AlertDialogAction,
 } from '~/components/ui/alert-dialog'
 import { TODO_URL } from '~/constants'
-import { sleep } from '~/lib/utils'
 import { ConfirmDialog } from '~/components/lib/confirm-dialog'
 import { TodoType } from '~/types/todos'
 import { DeleteTodo } from '~/types/view-todos'
+import type { DialogState } from '~/lib/hooks'
 
-export interface TodoDeleteConfirmDialogProps {
+export interface TodoDeleteConfirmDialogProps extends Partial<DialogState> {
   returnUrl: string
   todo?: DeleteTodo
-  isOpen?: boolean
-  onOpenChange?: (open: boolean) => void
   children?: React.ReactNode
 }
 
@@ -50,10 +48,10 @@ export function TodoDeleteConfirmDialog({
       <AlertDialogCancel>{t('common.message.cancel')}</AlertDialogCancel>
       <AlertDialogAction
         variant="destructive"
+        disabled={fetcher.state !== 'idle'}
         onClick={async () => {
+          await fetcher.submit({ returnUrl }, { method: 'delete', action })
           onOpenChange?.(false)
-          await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-          fetcher.submit({ returnUrl }, { method: 'delete', action })
         }}
       >
         {t('common.message.delete')}

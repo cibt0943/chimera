@@ -33,7 +33,7 @@ import { EventCalendarViews } from '~/components/ui/event-calendar-views'
 import { EventCalendarToolbar } from '~/components/event/event-calendar-toolbar'
 import { EventCalendarCloseIcon } from '~/components/event/event-calendar-icons'
 import { API_URL, TODO_URL, TASK_URL, MEMO_URL, EVENT_URL } from '~/constants'
-import { useMedia } from '~/lib/hooks'
+import { useDialogState, useMedia } from '~/lib/hooks'
 import { Event, CalendarEvents, CalendarEventType } from '~/types/events'
 import { Task, TaskStatus } from '~/types/tasks'
 import { Memo } from '~/types/memos'
@@ -48,7 +48,7 @@ export function Calendar({ defaultEvents }: CalendarProps) {
   const navigate = useNavigate()
   const fetcher = useFetcher()
   const [actionEvent, setActionEvent] = React.useState<Event>() // イベント作成用
-  const [isOpenAddDialog, setIsOpenAddDialog] = React.useState(false)
+  const dialog = useDialogState()
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const isLaptop = useMedia('(min-width: 1024px)')
@@ -93,7 +93,7 @@ export function Calendar({ defaultEvents }: CalendarProps) {
   function handleSelect(arg: DateSelectInfo) {
     const event = createNewEvent(arg.start, arg.end)
     setActionEvent(event)
-    setIsOpenAddDialog(true)
+    dialog.onOpenChange(true)
   }
 
   // 新しいイベントを作成
@@ -239,13 +239,8 @@ export function Calendar({ defaultEvents }: CalendarProps) {
       <EventFormDialogMemo
         event={actionEvent}
         returnUrl={returnUrl}
-        isOpen={isOpenAddDialog}
-        onOpenChange={async (open) => {
-          setIsOpenAddDialog(open)
-          if (open) return
-          navigate(returnUrl)
-        }}
-        onSubmit={() => setIsOpenAddDialog(false)} // 追加保存後にダイアログを閉じる
+        onSubmitSuccess={() => dialog.onOpenChange(false)}
+        {...dialog}
       />
     </div>
   )

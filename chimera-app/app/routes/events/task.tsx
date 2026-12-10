@@ -1,6 +1,6 @@
-import * as React from 'react'
-import { useNavigate, useLocation } from 'react-router'
+import { useLocation } from 'react-router'
 import { EVENT_URL } from '~/constants'
+import { useRouteDialog } from '~/lib/hooks'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { getTask } from '~/models/task.server'
 import { TaskFormDialog } from '~/components/todo/task-form-dialog'
@@ -26,23 +26,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export default function Task({ loaderData }: Route.ComponentProps) {
   const { task } = loaderData
-  const [isOpenDialog, setIsOpenDialog] = React.useState(true)
   const location = useLocation()
-  const navigate = useNavigate()
   const returnUrl = `${EVENT_URL}${location.search}`
+  const dialog = useRouteDialog(returnUrl)
 
-  const onOpenChange = (open: boolean) => {
-    setIsOpenDialog(open)
-    if (open) return
-    navigate(returnUrl)
-  }
-
-  return (
-    <TaskFormDialog
-      task={task}
-      isOpen={isOpenDialog}
-      onOpenChange={onOpenChange}
-      returnUrl={returnUrl}
-    />
-  )
+  return <TaskFormDialog task={task} returnUrl={returnUrl} {...dialog} />
 }

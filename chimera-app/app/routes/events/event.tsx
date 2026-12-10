@@ -1,7 +1,7 @@
-import * as React from 'react'
-import { useLocation, redirect, useNavigate } from 'react-router'
+import { useLocation, redirect } from 'react-router'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { EVENT_URL } from '~/constants'
+import { useRouteDialog } from '~/lib/hooks'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { getEvent, updateEvent } from '~/models/event.server'
 import { EventFormDialog } from '~/components/event/event-form-dialog'
@@ -65,23 +65,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
 export default function Event({ loaderData }: Route.ComponentProps) {
   const { event } = loaderData
-  const [isOpenDialog, setIsOpenDialog] = React.useState(true)
   const location = useLocation()
-  const navigate = useNavigate()
   const returnUrl = `${EVENT_URL}${location.search}`
+  const dialog = useRouteDialog(returnUrl)
 
-  const onOpenChange = (open: boolean) => {
-    setIsOpenDialog(open)
-    if (open) return
-    navigate(returnUrl)
-  }
-
-  return (
-    <EventFormDialog
-      event={event}
-      isOpen={isOpenDialog}
-      onOpenChange={onOpenChange}
-      returnUrl={returnUrl}
-    />
-  )
+  return <EventFormDialog event={event} returnUrl={returnUrl} {...dialog} />
 }

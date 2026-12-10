@@ -1,8 +1,7 @@
-import * as React from 'react'
-import { redirect, useNavigate } from 'react-router'
+import { redirect } from 'react-router'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { TODO_URL } from '~/constants'
-import { sleep } from '~/lib/utils'
+import { useRouteDialog } from '~/lib/hooks'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { addTodoBar } from '~/models/todobar.server'
 import { TodoBarFormDialog } from '~/components/todo/todo-bar-form-dialog'
@@ -45,23 +44,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function TodoBarCreate() {
-  const [isOpenDialog, setIsOpenDialog] = React.useState(true)
-  const navigate = useNavigate()
   const returnUrl = TODO_URL
-
-  const onOpenChange = async (open: boolean) => {
-    setIsOpenDialog(open)
-    if (open) return
-    await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-    navigate(returnUrl)
-  }
+  const dialog = useRouteDialog(returnUrl)
 
   return (
-    <TodoBarFormDialog
-      todoBar={undefined}
-      isOpen={isOpenDialog}
-      onOpenChange={onOpenChange}
-      returnUrl={returnUrl}
-    />
+    <TodoBarFormDialog todoBar={undefined} returnUrl={returnUrl} {...dialog} />
   )
 }

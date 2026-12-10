@@ -1,8 +1,7 @@
-import * as React from 'react'
-import { redirect, useNavigate } from 'react-router'
+import { redirect } from 'react-router'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { TODO_URL } from '~/constants'
-import { sleep } from '~/lib/utils'
+import { useRouteDialog } from '~/lib/hooks'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { getTodo } from '~/models/todo.server'
 import { getTaskFromTodoId, updateTask } from '~/models/task.server'
@@ -119,34 +118,24 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export default function Todo({ loaderData }: Route.ComponentProps) {
-  const [isOpenDialog, setIsOpenDialog] = React.useState(true)
-  const navigate = useNavigate()
   const returnUrl = TODO_URL
-
-  const onOpenChange = async (open: boolean) => {
-    setIsOpenDialog(open)
-    if (open) return
-    await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-    navigate(returnUrl)
-  }
+  const dialog = useRouteDialog(returnUrl)
 
   switch (loaderData.todoType) {
     case TodoType.BAR:
       return (
         <TodoBarFormDialog
           todoBar={loaderData.todoBar}
-          isOpen={isOpenDialog}
-          onOpenChange={onOpenChange}
           returnUrl={returnUrl}
+          {...dialog}
         />
       )
     case TodoType.TASK:
       return (
         <TaskFormDialog
           task={loaderData.task}
-          isOpen={isOpenDialog}
-          onOpenChange={onOpenChange}
           returnUrl={returnUrl}
+          {...dialog}
         />
       )
     default:

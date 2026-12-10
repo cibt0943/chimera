@@ -9,12 +9,11 @@ import {
 import { Memo } from '~/types/memos'
 import { MemoForm } from './memo-form'
 import { useMemoSettingsAtom } from '~/lib/global-state'
+import type { DialogState } from '~/lib/hooks'
 
-export interface MemoFormDialogProps {
+export interface MemoFormDialogProps extends DialogState {
   memo: Memo | undefined
   returnUrl: string
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
 }
 
 export function MemoFormDialog({
@@ -22,6 +21,7 @@ export function MemoFormDialog({
   returnUrl,
   isOpen,
   onOpenChange,
+  onOpenChangeComplete,
 }: MemoFormDialogProps) {
   const { t } = useTranslation()
   const memoSettings = useMemoSettingsAtom()
@@ -33,7 +33,11 @@ export function MemoFormDialog({
   const desc = t('memo.message.set_memo_info')
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

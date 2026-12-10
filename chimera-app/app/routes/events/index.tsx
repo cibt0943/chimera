@@ -1,7 +1,6 @@
-import { Outlet, redirect } from 'react-router'
+import { Outlet } from 'react-router'
 import { startOfMonth, addMonths, subMonths } from 'date-fns'
 import { parseWithZod } from '@conform-to/zod/v4'
-import { EVENT_URL } from '~/constants'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { getEvents, addEvent } from '~/models/event.server'
 import { getTasks } from '~/models/task.server'
@@ -26,8 +25,6 @@ export async function action({ request }: Route.ActionArgs) {
   const loginInfo = await isAuthenticated(request)
 
   const formData = await request.formData()
-  const returnUrl = formData.get('returnUrl')?.toString() || EVENT_URL
-
   const submission = parseWithZod(formData, { schema: EventSchema })
   // クライアントバリデーションを行なってるのでここでsubmissionが成功しなかった場合はエラーを返す
   if (submission.status !== 'success') {
@@ -46,7 +43,7 @@ export async function action({ request }: Route.ActionArgs) {
     location: location ?? '',
   })
 
-  return redirect(returnUrl)
+  return { success: true }
 }
 
 function getDispStartDayFromParams(request: Request): Date {

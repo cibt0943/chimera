@@ -42,7 +42,12 @@ import {
   DropdownMenuTrigger,
 } from '~//components/ui/dropdown-menu'
 import { API_URL, TODO_URL } from '~/constants'
-import { useDebounce, useApiQueue, useIsLoading } from '~/lib/hooks'
+import {
+  useDebounce,
+  useApiQueue,
+  useDialogState,
+  useIsLoading,
+} from '~/lib/hooks'
 import { useUserAgentAtom } from '~/lib/global-state'
 import { arrayMove } from '~/lib/utils'
 import { TaskStatus } from '~/types/tasks'
@@ -101,14 +106,12 @@ export function TodoTable({ todos, showId }: TodoTableProps) {
   // 編集・削除するタスク
   const [actionViewTodo, setActionViewTodo] = React.useState<ViewTodo>()
 
-  // 削除確認用ダイアログの表示・非表示
-  const [isOpenDeleteConfirmDialog, setIsOpenDeleteConfirmDialog] =
-    React.useState(false)
+  const deleteDialog = useDialogState()
 
   // tbody要素参照用
   const tBodyRef = React.useRef<HTMLTableSectionElement>(null)
 
-  const hotkeysEnabled = !(isLoading || isOpenDeleteConfirmDialog || showId)
+  const hotkeysEnabled = !(isLoading || deleteDialog.isOpen || showId)
 
   const table = useReactTable({
     data: viewTodos,
@@ -171,7 +174,7 @@ export function TodoTable({ todos, showId }: TodoTableProps) {
   // タスク削除ダイアログを開く
   function openDeleteTodoDialog(viewTodo: ViewTodo) {
     setActionViewTodo(viewTodo)
-    setIsOpenDeleteConfirmDialog(true)
+    deleteDialog.onOpenChange(true)
   }
 
   // 並び順を変更できない場合のトースト表示
@@ -500,8 +503,7 @@ export function TodoTable({ todos, showId }: TodoTableProps) {
       <TodoDeleteConfirmDialogMemo
         todo={actionViewTodo}
         returnUrl={TODO_URL}
-        isOpen={isOpenDeleteConfirmDialog}
-        onOpenChange={setIsOpenDeleteConfirmDialog}
+        {...deleteDialog}
       />
     </div>
   )

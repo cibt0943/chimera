@@ -1,9 +1,7 @@
-import * as React from 'react'
-import { redirect, useNavigate } from 'react-router'
+import { redirect } from 'react-router'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { MEMO_URL } from '~/constants'
-import { sleep } from '~/lib/utils'
-import { useMedia } from '~/lib/hooks'
+import { useMedia, useRouteDialog } from '~/lib/hooks'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { getMemo, updateMemo } from '~/models/memo.server'
 import { MemoFormView } from '~/components/memo/memo-form-view'
@@ -60,27 +58,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 export default function Memo({ loaderData }: Route.ComponentProps) {
   const { memo } = loaderData
   const isLaptop = useMedia('(min-width: 1024px)', true)
-  const [isOpenDialog, setIsOpenDialog] = React.useState(true)
-  const navigate = useNavigate()
   const returnUrl = MEMO_URL
-
-  const onOpenChange = async (open: boolean) => {
-    setIsOpenDialog(open)
-    if (open) return
-    await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-    navigate(returnUrl)
-  }
+  const dialog = useRouteDialog(returnUrl)
 
   if (isLaptop) {
     return <MemoFormView memo={memo} />
   }
 
-  return (
-    <MemoFormDialog
-      memo={memo}
-      isOpen={isOpenDialog}
-      onOpenChange={onOpenChange}
-      returnUrl={returnUrl}
-    />
-  )
+  return <MemoFormDialog memo={memo} returnUrl={returnUrl} {...dialog} />
 }

@@ -30,12 +30,20 @@ import { Event, EventSchema, EventSchemaType } from '~/types/events'
 export interface EventFormProps {
   event: Event | undefined
   returnUrl: string
-  onSubmit?: () => void
+  onSubmitSuccess?: () => void
 }
 
-export function EventForm({ event, returnUrl, onSubmit }: EventFormProps) {
+export function EventForm({
+  event,
+  returnUrl,
+  onSubmitSuccess,
+}: EventFormProps) {
   const { t } = useTranslation()
-  const fetcher = useFetcher()
+  const fetcher = useFetcher<{ success?: boolean }>()
+
+  React.useEffect(() => {
+    if (fetcher.data?.success) onSubmitSuccess?.()
+  }, [fetcher.data, onSubmitSuccess])
 
   const isNewEvent = isNew(event)
   const action = isNewEvent ? EVENT_URL : `${EVENT_URL}/${event.id}`
@@ -50,7 +58,6 @@ export function EventForm({ event, returnUrl, onSubmit }: EventFormProps) {
       return parseWithZod(formData, { schema: EventSchema })
     },
     shouldRevalidate: 'onInput',
-    onSubmit: onSubmit,
   })
 
   const startDateControl = useInputControl(fields.startDate)
@@ -166,7 +173,11 @@ export function EventForm({ event, returnUrl, onSubmit }: EventFormProps) {
         <FormFooter className="sm:justify-between">
           <div>
             {event?.id && (
-              <EventDeleteButton event={event} returnUrl={returnUrl} />
+              <EventDeleteButton
+                event={event}
+                returnUrl={returnUrl}
+                onDeleteSuccess={onSubmitSuccess}
+              />
             )}
           </div>
           <Button type="submit" disabled={fetcher.state !== 'idle'}>

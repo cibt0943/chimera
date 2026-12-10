@@ -6,15 +6,13 @@ import {
   AlertDialogAction,
 } from '~/components/ui/alert-dialog'
 import { MEMO_URL } from '~/constants'
-import { sleep } from '~/lib/utils'
 import { ConfirmDialog } from '~/components/lib/confirm-dialog'
 import { Memo } from '~/types/memos'
+import type { DialogState } from '~/lib/hooks'
 
-export interface MemoDeleteConfirmDialogProps {
+export interface MemoDeleteConfirmDialogProps extends Partial<DialogState> {
   memo: Memo | undefined
   returnUrl: string
-  isOpen?: boolean
-  onOpenChange?: (open: boolean) => void
   children?: React.ReactNode
 }
 
@@ -45,10 +43,10 @@ export function MemoDeleteConfirmDialog({
       {/* レスポンシブ対応のためにFormでButtonを囲まない */}
       <AlertDialogAction
         variant="destructive"
+        disabled={fetcher.state !== 'idle'}
         onClick={async () => {
+          await fetcher.submit({ returnUrl }, { method: 'delete', action })
           onOpenChange?.(false)
-          await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-          fetcher.submit({ returnUrl }, { method: 'delete', action })
         }}
       >
         {t('common.message.delete')}

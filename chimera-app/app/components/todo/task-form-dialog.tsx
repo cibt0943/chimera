@@ -13,12 +13,11 @@ import { TodoType } from '~/types/todos'
 import { Task } from '~/types/tasks'
 import { TaskForm } from './task-form'
 import { TodoDeleteButton } from './todo-delete-button'
+import type { DialogState } from '~/lib/hooks'
 
-export interface TaskFormDialogProps {
+export interface TaskFormDialogProps extends DialogState {
   task: Task | undefined
   returnUrl: string
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
 }
 
 export function TaskFormDialog({
@@ -26,6 +25,7 @@ export function TaskFormDialog({
   returnUrl,
   isOpen,
   onOpenChange,
+  onOpenChangeComplete,
 }: TaskFormDialogProps) {
   const { t } = useTranslation()
 
@@ -45,7 +45,11 @@ export function TaskFormDialog({
   const formId = task ? `task-form-${task.todoId}` : 'task-form-new'
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

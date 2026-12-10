@@ -11,12 +11,11 @@ import {
 import { Button } from '~/components/ui/button-base'
 import { NetworkDiagram } from '~/types/network-diagrams'
 import { NetworkDiagramForm } from './network-diagram-form'
+import type { DialogState } from '~/lib/hooks'
 
-export interface NetworkDiagramFormDialogProps {
+export interface NetworkDiagramFormDialogProps extends DialogState {
   networkDiagram: NetworkDiagram | undefined
   action: string
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
 }
 
 export function NetworkDiagramFormDialog({
@@ -24,6 +23,7 @@ export function NetworkDiagramFormDialog({
   action,
   isOpen,
   onOpenChange,
+  onOpenChangeComplete,
 }: NetworkDiagramFormDialogProps) {
   const { t } = useTranslation()
 
@@ -36,7 +36,11 @@ export function NetworkDiagramFormDialog({
     : 'network-diagram-form-new'
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

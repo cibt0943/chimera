@@ -14,7 +14,7 @@ import { ScrollArea } from '~/components/ui/scroll-area'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button-base'
 import { API_URL, MEMO_URL } from '~/constants'
-import { useDebounce, useApiQueue } from '~/lib/hooks'
+import { useDebounce, useApiQueue, useDialogState } from '~/lib/hooks'
 import { arrayMove } from '~/lib/utils'
 import { Memos, Memo, MemoStatus } from '~/types/memos'
 import { ListItem } from './memo-list-item'
@@ -61,9 +61,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
   // 編集・削除するメモ
   const [actionMemo, setActionMemo] = React.useState<Memo | undefined>()
 
-  // 削除確認用ダイアログの表示・非表示
-  const [isOpenDeleteConfirmDialog, setIsOpenDeleteConfirmDialog] =
-    React.useState(false)
+  const deleteDialog = useDialogState()
 
   // メモ一覧要素参照用
   const memosRef = React.useRef<HTMLDivElement>(null)
@@ -153,7 +151,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
   // メモ削除確認ダイアログを開く
   function openDeleteMemoDialog(memo: Memo) {
     setActionMemo(memo)
-    setIsOpenDeleteConfirmDialog(true)
+    deleteDialog.onOpenChange(true)
   }
 
   // ドラッグ&ドロップによるメモの表示順変更
@@ -280,7 +278,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       preventDefault: true,
       ignoreEventWhen: (event) => {
         // ダイアログが開いている場合は何もしない
-        if (isOpenDeleteConfirmDialog) return true
+        if (deleteDialog.isOpen) return true
         const target = event.target as HTMLElement
         const tagName = target.tagName.toLowerCase()
         if (tagName === 'body') return false
@@ -368,8 +366,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       <MemoDeleteConfirmDialog
         memo={actionMemo}
         returnUrl={MEMO_URL}
-        isOpen={isOpenDeleteConfirmDialog}
-        onOpenChange={setIsOpenDeleteConfirmDialog}
+        {...deleteDialog}
       />
     </>
   )
