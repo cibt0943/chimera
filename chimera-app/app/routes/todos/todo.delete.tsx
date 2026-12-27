@@ -24,16 +24,16 @@ export async function action({ params, request }: Route.ActionArgs) {
   )
 
   const formData = await request.formData()
-  const redirectUrl = formData.get('redirectUrl')?.toString() ?? TODO_URL
+  const returnUrl = formData.get('returnUrl')?.toString() ?? TODO_URL
 
   switch (todo.type) {
     case TodoType.TASK:
       await deleteTaskFromTodoId(loginInfo.account.id, todo.id)
-      return redirectWithInfo(redirectUrl, 'task.message.deleted')
+      return redirectWithInfo(returnUrl, 'task.message.deleted')
 
     case TodoType.BAR:
       await deleteTodoBarFromTodoId(loginInfo.account.id, todo.id)
-      return redirectWithInfo(redirectUrl, 'todoBar.message.deleted')
+      return redirectWithInfo(returnUrl, 'todoBar.message.deleted')
 
     default:
       throw new Response('Not Found', { status: 404 })

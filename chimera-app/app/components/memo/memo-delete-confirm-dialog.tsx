@@ -6,21 +6,19 @@ import {
   AlertDialogAction,
 } from '~/components/ui/alert-dialog'
 import { MEMO_URL } from '~/constants'
-import { sleep } from '~/lib/utils'
 import { ConfirmDialog } from '~/components/lib/confirm-dialog'
 import { Memo } from '~/types/memos'
+import type { DialogState } from '~/lib/hooks'
 
-export interface MemoDeleteConfirmDialogProps {
+export interface MemoDeleteConfirmDialogProps extends Partial<DialogState> {
   memo: Memo | undefined
-  redirectUrl: string
-  isOpen?: boolean
-  onOpenChange?: (open: boolean) => void
+  returnUrl: string
   children?: React.ReactNode
 }
 
 export function MemoDeleteConfirmDialog({
   memo,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
   children,
@@ -30,8 +28,8 @@ export function MemoDeleteConfirmDialog({
 
   if (!memo) return null
 
-  const action = `${MEMO_URL}/${memo.id}/delete`
   const desc = `「${memo.title || t('memo.message.un_titled')}」${t('common.message.confirm_deletion')}`
+  const action = `${MEMO_URL}/${memo.id}/delete`
 
   return (
     <ConfirmDialog
@@ -45,9 +43,10 @@ export function MemoDeleteConfirmDialog({
       {/* レスポンシブ対応のためにFormでButtonを囲まない */}
       <AlertDialogAction
         variant="destructive"
+        disabled={fetcher.state !== 'idle'}
         onClick={async () => {
-          await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-          fetcher.submit({ redirectUrl }, { method: 'delete', action })
+          await fetcher.submit({ returnUrl }, { method: 'delete', action })
+          onOpenChange?.(false)
         }}
       >
         {t('common.message.delete')}

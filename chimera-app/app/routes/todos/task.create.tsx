@@ -1,8 +1,7 @@
-import * as React from 'react'
-import { redirect, useNavigate } from 'react-router'
+import { redirect } from 'react-router'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { TODO_URL } from '~/constants'
-import { sleep } from '~/lib/utils'
+import { useRouteDialog } from '~/lib/hooks'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { addTask } from '~/models/task.server'
 import { TaskFormDialog } from '~/components/todo/task-form-dialog'
@@ -16,7 +15,7 @@ export function meta() {
 export async function action({ request }: Route.ActionArgs) {
   const loginInfo = await isAuthenticated(request)
   const formData = await request.formData()
-  const redirectUrl = formData.get('redirectUrl')?.toString() ?? TODO_URL
+  const returnUrl = formData.get('returnUrl')?.toString() ?? TODO_URL
 
   const submission = parseWithZod(formData, { schema: TaskSchema })
   // クライアントバリデーションを行なってるのでここでsubmissionが成功しなかった場合はエラーを返す
@@ -38,7 +37,7 @@ export async function action({ request }: Route.ActionArgs) {
     due_date_all_day: !!dueDateAllDay,
   })
 
-  return redirect(redirectUrl)
+  return redirect(returnUrl)
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -47,23 +46,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function TaskCreate() {
-  const [isOpenDialog, setIsOpenDialog] = React.useState(true)
-  const navigate = useNavigate()
-  const redirectUrl = TODO_URL
+  const returnUrl = TODO_URL
+  const dialog = useRouteDialog(returnUrl)
 
-  const onOpenChange = async (open: boolean) => {
-    setIsOpenDialog(open)
-    if (open) return
-    await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-    navigate(redirectUrl)
-  }
-
-  return (
-    <TaskFormDialog
-      task={undefined}
-      isOpen={isOpenDialog}
-      onOpenChange={onOpenChange}
-      redirectUrl={redirectUrl}
-    />
-  )
+  return <TaskFormDialog task={undefined} returnUrl={returnUrl} {...dialog} />
 }

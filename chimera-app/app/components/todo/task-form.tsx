@@ -28,14 +28,18 @@ import {
 export interface TaskFormProps {
   task: Task | undefined
   formId: string
-  redirectUrl: string
+  returnUrl: string
 }
 
-export function TaskForm({ task, formId, redirectUrl }: TaskFormProps) {
+export function TaskForm({ task, formId, returnUrl }: TaskFormProps) {
   const { t } = useTranslation()
   const fetcher = useFetcher()
 
   const action = task ? `${TODO_URL}/${task.todoId}` : `${TODO_URL}/task`
+  const statusItems = TaskStatusListByDispOrder.map((status) => ({
+    value: String(status.value),
+    label: t(status.label),
+  }))
 
   const [form, fields] = useForm<TaskSchemaType>({
     id: formId,
@@ -93,8 +97,9 @@ export function TaskForm({ task, formId, redirectUrl }: TaskFormProps) {
           <SelectConform
             meta={fields.status}
             placeholder="Select a task status"
+            items={statusItems}
           >
-            <SelectItems />
+            <SelectItems items={statusItems} />
           </SelectConform>
           <FormDescription>
             {t('task.message.select_task_status')}
@@ -102,20 +107,22 @@ export function TaskForm({ task, formId, redirectUrl }: TaskFormProps) {
           <FormMessage message={fields.status.errors} />
         </FormItem>
         <input type="hidden" name="type" value={TodoType.TASK} />
-        <input type="hidden" name="redirectUrl" value={redirectUrl} />
+        <input type="hidden" name="returnUrl" value={returnUrl} />
       </FormItemGroup>
     </fetcher.Form>
   )
 }
 
-function SelectItems() {
-  const { t } = useTranslation()
-
+function SelectItems({
+  items,
+}: {
+  items: Array<{ value: string; label: string }>
+}) {
   return (
     <SelectGroup>
-      {TaskStatusListByDispOrder.map((status) => (
-        <SelectItem key={status.value} value={status.value.toString()}>
-          {t(status.label)}
+      {items.map((item) => (
+        <SelectItem key={item.value} value={item.value}>
+          {item.label}
         </SelectItem>
       ))}
     </SelectGroup>

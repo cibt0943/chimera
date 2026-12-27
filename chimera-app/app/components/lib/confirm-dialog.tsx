@@ -7,12 +7,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog'
+import type { DialogState } from '~/lib/hooks'
 
-interface ConfirmDialogProps {
+interface ConfirmDialogProps extends Partial<DialogState> {
   title: React.ReactNode | string
   description: React.ReactNode | string
-  isOpen?: boolean
-  onOpenChange?: (open: boolean) => void
   trigger?: React.ReactNode
   children?: React.ReactNode
 }
@@ -22,16 +21,23 @@ export function ConfirmDialog({
   description,
   isOpen,
   onOpenChange,
+  onOpenChangeComplete,
   trigger,
   children,
 }: ConfirmDialogProps) {
   return (
-    <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
-      <AlertDialogTrigger render={trigger as React.ReactElement} />
-      <AlertDialogContent>
+    <AlertDialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
+      {trigger && <AlertDialogTrigger render={trigger as React.ReactElement} />}
+      <AlertDialogContent className="w-max! max-w-[calc(100vw-2rem)]! sm:max-w-[calc(100vw-2rem)]!">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogDescription className="wrap-break-word">
+            {description}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>{children}</AlertDialogFooter>
       </AlertDialogContent>

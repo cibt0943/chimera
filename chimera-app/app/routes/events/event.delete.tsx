@@ -21,9 +21,9 @@ export async function action({ params, request }: Route.ActionArgs) {
   )
 
   const formData = await request.formData()
-  const redirectUrl = formData.get('redirectUrl')?.toString() || EVENT_URL
+  const returnUrl = formData.get('returnUrl')?.toString() || EVENT_URL
 
   await deleteEvent(loginInfo.account.id, event.id)
 
-  return redirectWithInfo(redirectUrl, 'event.message.deleted')
+  return redirectWithInfo(returnUrl, 'event.message.deleted')
 }

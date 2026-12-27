@@ -21,8 +21,8 @@ export async function action({ params, request }: Route.ActionArgs) {
   )
 
   const formData = await request.formData()
-  const redirectUrl = formData.get('redirectUrl')?.toString() ?? MEMO_URL
+  const returnUrl = formData.get('returnUrl')?.toString() ?? MEMO_URL
 
   await deleteMemo(loginInfo.account.id, memo.id)
-  return redirectWithInfo(redirectUrl, 'memo.message.deleted')
+  return redirectWithInfo(returnUrl, 'memo.message.deleted')
 }

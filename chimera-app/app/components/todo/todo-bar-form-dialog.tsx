@@ -13,19 +13,19 @@ import { TodoType } from '~/types/todos'
 import { TodoBar } from '~/types/todo-bars'
 import { TodoBarForm } from './todo-bar-form'
 import { TodoDeleteButton } from './todo-delete-button'
+import type { DialogState } from '~/lib/hooks'
 
-export interface TodoBarFormDialogProps {
+export interface TodoBarFormDialogProps extends DialogState {
   todoBar: TodoBar | undefined
-  redirectUrl: string
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
+  returnUrl: string
 }
 
 export function TodoBarFormDialog({
   todoBar,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
+  onOpenChangeComplete,
 }: TodoBarFormDialogProps) {
   const { t } = useTranslation()
 
@@ -47,7 +47,11 @@ export function TodoBarFormDialog({
     : 'todo-bar-form-new'
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -57,14 +61,12 @@ export function TodoBarFormDialog({
           <TodoBarForm
             todoBar={todoBar}
             formId={formId}
-            redirectUrl={redirectUrl}
+            returnUrl={returnUrl}
           />
         </div>
         <DialogFooter className="sm:justify-between">
           <div>
-            {todoBar && (
-              <TodoDeleteButton todo={todo} redirectUrl={redirectUrl} />
-            )}
+            {todoBar && <TodoDeleteButton todo={todo} returnUrl={returnUrl} />}
           </div>
           <Button type="submit" form={formId}>
             {t('common.message.save')}

@@ -5,7 +5,7 @@ import {
   LuFilePen,
   LuCalendarDays,
   LuBook,
-  LuAlarmClockCheck,
+  LuWorkflow,
 } from 'react-icons/lu'
 import {
   SidebarGroup,
@@ -19,22 +19,23 @@ import {
   MEMO_URL,
   EVENT_URL,
   DAILY_NOTE_URL,
-  REMINDER_URL,
+  NETWORK_DIAGRAM_URL,
 } from '~/constants'
+import { isNetworkDiagramsEnabled } from '~/lib/network-diagrams'
 
 export const FuncMenuList = [
   { title: 'todo.menu_label', url: TODO_URL, icon: LuListTodo },
   { title: 'memo.menu_label', url: MEMO_URL, icon: LuFilePen },
   { title: 'event.menu_label', url: EVENT_URL, icon: LuCalendarDays },
   {
+    title: 'network_diagram.menu_label',
+    url: NETWORK_DIAGRAM_URL,
+    icon: LuWorkflow,
+  },
+  {
     title: 'daily_note.menu_label',
     url: DAILY_NOTE_URL,
     icon: LuBook,
-  },
-  {
-    title: 'reminder.menu_label',
-    url: REMINDER_URL,
-    icon: LuAlarmClockCheck,
   },
 ]
 
@@ -51,7 +52,10 @@ export function SidebarFuncMenu() {
     <SidebarGroup>
       <SidebarGroupContent>
         <SidebarMenu>
-          {FuncMenuList.map((item) => (
+          {FuncMenuList.filter(
+            (item) =>
+              isNetworkDiagramsEnabled() || item.url !== NETWORK_DIAGRAM_URL,
+          ).map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 isActive={isActive(item.url)}

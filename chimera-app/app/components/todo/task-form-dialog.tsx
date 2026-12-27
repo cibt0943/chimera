@@ -13,19 +13,19 @@ import { TodoType } from '~/types/todos'
 import { Task } from '~/types/tasks'
 import { TaskForm } from './task-form'
 import { TodoDeleteButton } from './todo-delete-button'
+import type { DialogState } from '~/lib/hooks'
 
-export interface TaskFormDialogProps {
+export interface TaskFormDialogProps extends DialogState {
   task: Task | undefined
-  redirectUrl: string
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
+  returnUrl: string
 }
 
 export function TaskFormDialog({
   task,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
+  onOpenChangeComplete,
 }: TaskFormDialogProps) {
   const { t } = useTranslation()
 
@@ -45,18 +45,22 @@ export function TaskFormDialog({
   const formId = task ? `task-form-${task.todoId}` : 'task-form-new'
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{desc}</DialogDescription>
         </DialogHeader>
         <div className="no-scrollbar -mx-4 max-h-[50vh] overflow-y-auto px-4">
-          <TaskForm task={task} formId={formId} redirectUrl={redirectUrl} />
+          <TaskForm task={task} formId={formId} returnUrl={returnUrl} />
         </div>
         <DialogFooter className="sm:justify-between">
           <div>
-            {task && <TodoDeleteButton todo={todo} redirectUrl={redirectUrl} />}
+            {task && <TodoDeleteButton todo={todo} returnUrl={returnUrl} />}
           </div>
           <Button type="submit" form={formId}>
             {t('common.message.save')}

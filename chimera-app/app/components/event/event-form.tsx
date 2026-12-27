@@ -29,13 +29,21 @@ import { Event, EventSchema, EventSchemaType } from '~/types/events'
 
 export interface EventFormProps {
   event: Event | undefined
-  redirectUrl: string
-  onSubmit?: () => void
+  returnUrl: string
+  onSubmitSuccess?: () => void
 }
 
-export function EventForm({ event, redirectUrl, onSubmit }: EventFormProps) {
+export function EventForm({
+  event,
+  returnUrl,
+  onSubmitSuccess,
+}: EventFormProps) {
   const { t } = useTranslation()
-  const fetcher = useFetcher()
+  const fetcher = useFetcher<{ success?: boolean }>()
+
+  React.useEffect(() => {
+    if (fetcher.data?.success) onSubmitSuccess?.()
+  }, [fetcher.data, onSubmitSuccess])
 
   const isNewEvent = isNew(event)
   const action = isNewEvent ? EVENT_URL : `${EVENT_URL}/${event.id}`
@@ -50,7 +58,6 @@ export function EventForm({ event, redirectUrl, onSubmit }: EventFormProps) {
       return parseWithZod(formData, { schema: EventSchema })
     },
     shouldRevalidate: 'onInput',
-    onSubmit: onSubmit,
   })
 
   const startDateControl = useInputControl(fields.startDate)
@@ -162,11 +169,15 @@ export function EventForm({ event, redirectUrl, onSubmit }: EventFormProps) {
           <InputConform meta={fields.location} type="text" />
           <FormMessage message={fields.location.errors} />
         </FormItem>
-        <input type="hidden" name="redirectUrl" value={redirectUrl} />
+        <input type="hidden" name="returnUrl" value={returnUrl} />
         <FormFooter className="sm:justify-between">
           <div>
             {event?.id && (
-              <EventDeleteButton event={event} redirectUrl={redirectUrl} />
+              <EventDeleteButton
+                event={event}
+                returnUrl={returnUrl}
+                onDeleteSuccess={onSubmitSuccess}
+              />
             )}
           </div>
           <Button type="submit" disabled={fetcher.state !== 'idle'}>

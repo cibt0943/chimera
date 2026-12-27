@@ -1,8 +1,7 @@
-import * as React from 'react'
-import { redirect, useNavigate } from 'react-router'
+import { redirect } from 'react-router'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { TODO_URL } from '~/constants'
-import { sleep } from '~/lib/utils'
+import { useRouteDialog } from '~/lib/hooks'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { getTodo } from '~/models/todo.server'
 import { getTaskFromTodoId, updateTask } from '~/models/task.server'
@@ -94,8 +93,8 @@ export async function action({ params, request }: Route.ActionArgs) {
       throw new Response('Not Found', { status: 404 })
   }
 
-  const redirectUrl = formData.get('redirectUrl')?.toString() ?? TODO_URL
-  return redirect(redirectUrl)
+  const returnUrl = formData.get('returnUrl')?.toString() ?? TODO_URL
+  return redirect(returnUrl)
 }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
@@ -119,34 +118,24 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 }
 
 export default function Todo({ loaderData }: Route.ComponentProps) {
-  const [isOpenDialog, setIsOpenDialog] = React.useState(true)
-  const navigate = useNavigate()
-  const redirectUrl = TODO_URL
-
-  const onOpenChange = async (open: boolean) => {
-    setIsOpenDialog(open)
-    if (open) return
-    await sleep(300) // ダイアログが閉じるアニメーションが終わるまで待機
-    navigate(redirectUrl)
-  }
+  const returnUrl = TODO_URL
+  const dialog = useRouteDialog(returnUrl)
 
   switch (loaderData.todoType) {
     case TodoType.BAR:
       return (
         <TodoBarFormDialog
           todoBar={loaderData.todoBar}
-          isOpen={isOpenDialog}
-          onOpenChange={onOpenChange}
-          redirectUrl={redirectUrl}
+          returnUrl={returnUrl}
+          {...dialog}
         />
       )
     case TodoType.TASK:
       return (
         <TaskFormDialog
           task={loaderData.task}
-          isOpen={isOpenDialog}
-          onOpenChange={onOpenChange}
-          redirectUrl={redirectUrl}
+          returnUrl={returnUrl}
+          {...dialog}
         />
       )
     default:

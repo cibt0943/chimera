@@ -6,19 +6,25 @@ import { EventDeleteConfirmDialog } from './event-delete-confirm-dialog'
 
 export interface EventDeleteButtonProps {
   event: Event | undefined
-  redirectUrl: string
+  returnUrl: string
+  onDeleteSuccess?: () => void
 }
 
 export function EventDeleteButton({
   event,
-  redirectUrl,
+  returnUrl,
+  onDeleteSuccess,
 }: EventDeleteButtonProps) {
   const { t } = useTranslation()
 
   if (!event) return null
 
   return (
-    <EventDeleteConfirmDialog event={event} redirectUrl={redirectUrl}>
+    <EventDeleteConfirmDialog
+      event={event}
+      returnUrl={returnUrl}
+      onDeleteSuccess={onDeleteSuccess}
+    >
       <Button type="button" variant="destructive">
         <LuTrash2 />
         {t('common.message.delete')}

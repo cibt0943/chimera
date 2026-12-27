@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
+import { MEMO_URL } from '~/constants'
 import { Memo } from '~/types/memos'
 import { MemoForm } from './memo-form'
 import { useUserAgentAtom, useMemoSettingsAtom } from '~/lib/global-state'
@@ -48,7 +49,7 @@ export function MemoFormView({ memo }: MemoFormViewProps) {
       <MemoForm
         memo={memo}
         isAutoSave={autoSave}
-        redirectUrl={''}
+        returnUrl={MEMO_URL}
         editorClassName="h-[calc(100svh-257px)]"
       />
     </div>

@@ -18,13 +18,13 @@ import { TodoBarSchema, TodoBarSchemaType, TodoBar } from '~/types/todo-bars'
 export interface TodoBarFormProps {
   todoBar: TodoBar | undefined
   formId: string
-  redirectUrl: string
+  returnUrl: string
 }
 
 export function TodoBarForm({
   todoBar,
   formId,
-  redirectUrl,
+  returnUrl,
 }: TodoBarFormProps) {
   const { t } = useTranslation()
   const fetcher = useFetcher()
@@ -71,7 +71,7 @@ export function TodoBarForm({
           <FormMessage message={fields.textColor.errors} />
         </FormItem>
         <input type="hidden" name="type" value={TodoType.BAR} />
-        <input type="hidden" name="redirectUrl" value={redirectUrl} />
+        <input type="hidden" name="returnUrl" value={returnUrl} />
       </FormItemGroup>
     </fetcher.Form>
   )

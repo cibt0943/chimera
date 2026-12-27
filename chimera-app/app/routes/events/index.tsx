@@ -1,13 +1,11 @@
-import { Outlet, redirect } from 'react-router'
+import { Outlet } from 'react-router'
 import { startOfMonth, addMonths, subMonths } from 'date-fns'
 import { parseWithZod } from '@conform-to/zod/v4'
-import { EVENT_URL } from '~/constants'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { getEvents, addEvent } from '~/models/event.server'
 import { getTasks } from '~/models/task.server'
 import { getMemos } from '~/models/memo.server'
 import { Calendar } from '~/components/event/calendar'
-import styles from '~/styles/events.css?url'
 import type { Route } from './+types/index'
 import {
   CalendarEvents,
@@ -19,10 +17,6 @@ import {
   MemoWithNonNullableRelatedDate,
 } from '~/types/events'
 
-export function links() {
-  return [{ rel: 'stylesheet', href: styles }]
-}
-
 export function meta() {
   return [{ title: 'Events | IMA' }]
 }
@@ -31,8 +25,6 @@ export async function action({ request }: Route.ActionArgs) {
   const loginInfo = await isAuthenticated(request)
 
   const formData = await request.formData()
-  const redirectUrl = formData.get('redirectUrl')?.toString() || EVENT_URL
-
   const submission = parseWithZod(formData, { schema: EventSchema })
   // クライアントバリデーションを行なってるのでここでsubmissionが成功しなかった場合はエラーを返す
   if (submission.status !== 'success') {
@@ -51,7 +43,7 @@ export async function action({ request }: Route.ActionArgs) {
     location: location ?? '',
   })
 
-  return redirect(redirectUrl)
+  return { success: true }
 }
 
 function getDispStartDayFromParams(request: Request): Date {

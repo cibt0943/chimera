@@ -14,10 +14,10 @@ import { MemoDeleteConfirmDialog } from './memo-delete-confirm-dialog'
 
 interface MemoActionButtonProps {
   memo: Memo | undefined
-  redirectUrl: string
+  returnUrl: string
 }
 
-export function MemoActionButton({ memo, redirectUrl }: MemoActionButtonProps) {
+export function MemoActionButton({ memo, returnUrl }: MemoActionButtonProps) {
   const { t } = useTranslation()
   const fetcher = useFetcher()
 
@@ -55,7 +55,7 @@ export function MemoActionButton({ memo, redirectUrl }: MemoActionButtonProps) {
         <TooltipContent>{archiveMenu.caption}</TooltipContent>
       </Tooltip>
       <Tooltip>
-        <MemoDeleteConfirmDialog memo={memo} redirectUrl={redirectUrl}>
+        <MemoDeleteConfirmDialog memo={memo} returnUrl={returnUrl}>
           <TooltipTrigger render={<Button variant="destructive" size="icon" />}>
             <LuTrash2 />
           </TooltipTrigger>

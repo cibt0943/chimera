@@ -14,7 +14,7 @@ import { ScrollArea } from '~/components/ui/scroll-area'
 import { Input } from '~/components/ui/input'
 import { Button } from '~/components/ui/button-base'
 import { API_URL, MEMO_URL } from '~/constants'
-import { useDebounce, useApiQueue } from '~/lib/hooks'
+import { useDebounce, useApiQueue, useDialogState } from '~/lib/hooks'
 import { arrayMove } from '~/lib/utils'
 import { Memos, Memo, MemoStatus } from '~/types/memos'
 import { ListItem } from './memo-list-item'
@@ -61,8 +61,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
   // 編集・削除するメモ
   const [actionMemo, setActionMemo] = React.useState<Memo | undefined>()
 
-  // 削除用ダイアログの表示・非表示
-  const [isOpenDeleteDialog, setIsOpenDeleteDialog] = React.useState(false)
+  const deleteDialog = useDialogState()
 
   // メモ一覧要素参照用
   const memosRef = React.useRef<HTMLDivElement>(null)
@@ -144,15 +143,15 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       })
   }
 
-  // 選択行のメモ削除ダイアログを開く
+  // 選択行のメモ削除確認ダイアログを開く
   function openSelectedMemoDeleteDialog() {
     selectedMemo && openDeleteMemoDialog(selectedMemo)
   }
 
-  // メモ削除ダイアログを開く
+  // メモ削除確認ダイアログを開く
   function openDeleteMemoDialog(memo: Memo) {
     setActionMemo(memo)
-    setIsOpenDeleteDialog(true)
+    deleteDialog.onOpenChange(true)
   }
 
   // ドラッグ&ドロップによるメモの表示順変更
@@ -279,7 +278,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       preventDefault: true,
       ignoreEventWhen: (event) => {
         // ダイアログが開いている場合は何もしない
-        if (isOpenDeleteDialog) return true
+        if (deleteDialog.isOpen) return true
         const target = event.target as HTMLElement
         const tagName = target.tagName.toLowerCase()
         if (tagName === 'body') return false
@@ -314,12 +313,7 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       <div>
         <div className="bg-background sticky top-0 z-10 flex items-center gap-2 border-b p-4">
           <Form action={MEMO_URL} method="post">
-            <Button
-              type="submit"
-              variant="secondary"
-              className="h-8 px-3"
-              ref={addButtonRef}
-            >
+            <Button type="submit" variant="secondary" ref={addButtonRef}>
               <LuPlus />
               {t('common.message.add')}
               <p className="text-muted-foreground text-xs">
@@ -333,7 +327,6 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
             type="search"
             placeholder={t('memo.message.title_search')}
             onChange={(event) => searchMemosDebounce(event.target.value)}
-            className="h-8"
             id="memos-title-search"
           />
           <MemoSettingsForm />
@@ -372,9 +365,8 @@ export function MemoList({ originalMemos, selectedMemo }: MemoListProps) {
       </div>
       <MemoDeleteConfirmDialog
         memo={actionMemo}
-        redirectUrl={MEMO_URL}
-        isOpen={isOpenDeleteDialog}
-        onOpenChange={setIsOpenDeleteDialog}
+        returnUrl={MEMO_URL}
+        {...deleteDialog}
       />
     </>
   )

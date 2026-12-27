@@ -22,7 +22,7 @@ import {
   DropdownMenuShortcut,
 } from '~/components/ui/dropdown-menu'
 import { MEMO_URL } from '~/constants'
-import { cn } from '~/lib/utils'
+import { cn } from 'cn'
 import { Memo, MemoStatus } from '~/types/memos'
 import { useUserAgentAtom } from '~/lib/global-state'
 
@@ -66,6 +66,9 @@ export function MemoActionMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={<Button variant="ghost" className={buttonClassName} />}
+        onClick={(event) => event.stopPropagation()}
+        onPointerDown={(event) => event.stopPropagation()}
+        onKeyDown={(event) => event.stopPropagation()}
       >
         <LuEllipsis />
         <span className="sr-only">Open menu</span>

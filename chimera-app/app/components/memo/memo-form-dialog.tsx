@@ -9,26 +9,23 @@ import {
 import { Memo } from '~/types/memos'
 import { MemoForm } from './memo-form'
 import { useMemoSettingsAtom } from '~/lib/global-state'
+import type { DialogState } from '~/lib/hooks'
 
-export interface MemoFormDialogProps {
+export interface MemoFormDialogProps extends DialogState {
   memo: Memo | undefined
-  redirectUrl: string
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
+  returnUrl: string
 }
 
 export function MemoFormDialog({
   memo,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
+  onOpenChangeComplete,
 }: MemoFormDialogProps) {
   const { t } = useTranslation()
   const memoSettings = useMemoSettingsAtom()
   const autoSave = memoSettings?.autoSave ?? false
-
-  //autosaveの場合はsubmitしても画面遷移しないので、redirectUrlは空文字
-  const memoFormSubmitRedirectUrl = autoSave ? '' : redirectUrl
 
   const title = memo
     ? t('memo.message.memo_editing')
@@ -36,8 +33,12 @@ export function MemoFormDialog({
   const desc = t('memo.message.set_memo_info')
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{desc}</DialogDescription>
@@ -45,7 +46,7 @@ export function MemoFormDialog({
         <MemoForm
           memo={memo}
           isAutoSave={autoSave}
-          redirectUrl={memoFormSubmitRedirectUrl}
+          returnUrl={returnUrl}
           editorClassName="h-[calc(100svh_-_360px)]"
         />
       </DialogContent>

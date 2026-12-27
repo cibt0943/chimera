@@ -8,21 +8,21 @@ import {
 } from '~/components/ui/dialog'
 import { Event } from '~/types/events'
 import { EventForm } from './event-form'
+import type { DialogState } from '~/lib/hooks'
 
-export interface EventFormDialogProps {
+export interface EventFormDialogProps extends DialogState {
   event: Event | undefined
-  redirectUrl: string
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
-  onSubmit?: () => void
+  returnUrl: string
+  onSubmitSuccess?: () => void
 }
 
 export function EventFormDialog({
   event,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
-  onSubmit,
+  onOpenChangeComplete,
+  onSubmitSuccess,
 }: EventFormDialogProps) {
   const { t } = useTranslation()
 
@@ -33,7 +33,11 @@ export function EventFormDialog({
   const desc = t('event.message.set_event_info')
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -41,8 +45,8 @@ export function EventFormDialog({
         </DialogHeader>
         <EventForm
           event={event}
-          redirectUrl={redirectUrl}
-          onSubmit={onSubmit}
+          returnUrl={returnUrl}
+          onSubmitSuccess={onSubmitSuccess}
         />
       </DialogContent>
     </Dialog>

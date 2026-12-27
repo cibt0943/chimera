@@ -8,20 +8,21 @@ import {
 import { EVENT_URL } from '~/constants'
 import { ConfirmDialog } from '~/components/lib/confirm-dialog'
 import { Event } from '~/types/events'
+import type { DialogState } from '~/lib/hooks'
 
-export interface EventDeleteConfirmDialogProps {
+export interface EventDeleteConfirmDialogProps extends Partial<DialogState> {
   event: Event | undefined
-  redirectUrl: string
-  isOpen?: boolean
-  onOpenChange?: (open: boolean) => void
+  returnUrl: string
+  onDeleteSuccess?: () => void
   children?: React.ReactNode
 }
 
 export function EventDeleteConfirmDialog({
   event,
-  redirectUrl,
+  returnUrl,
   isOpen,
   onOpenChange,
+  onDeleteSuccess,
   children,
 }: EventDeleteConfirmDialogProps) {
   const { t } = useTranslation()
@@ -43,9 +44,12 @@ export function EventDeleteConfirmDialog({
       <AlertDialogCancel>{t('common.message.cancel')}</AlertDialogCancel>
       <AlertDialogAction
         variant="destructive"
-        onClick={() =>
-          fetcher.submit({ redirectUrl }, { method: 'delete', action })
-        }
+        disabled={fetcher.state !== 'idle'}
+        onClick={async () => {
+          await fetcher.submit({ returnUrl }, { method: 'delete', action })
+          onOpenChange?.(false)
+          onDeleteSuccess?.()
+        }}
       >
         {t('common.message.delete')}
       </AlertDialogAction>

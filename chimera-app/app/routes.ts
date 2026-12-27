@@ -46,15 +46,29 @@ export default [
       route('memos/:memoId', './routes/events/memo.tsx'),
     ]),
 
-    ...prefix('daily-notes', [
-      layout('./routes/daily-notes/layout.tsx', [
-        index('./routes/daily-notes/index.tsx'),
+    ...prefix('network-diagrams', [
+      layout('./routes/network-diagrams/layout.tsx', [
+        route('', './routes/network-diagrams/index.tsx', [
+          route(
+            'create',
+            './routes/network-diagrams/network-diagram.create.tsx',
+          ),
+          route(
+            ':diagramId/edit-title',
+            './routes/network-diagrams/network-diagram.edit-title.tsx',
+          ),
+        ]),
+        route(':diagramId', './routes/network-diagrams/network-diagram.tsx'),
+        route(
+          ':diagramId/delete',
+          './routes/network-diagrams/network-diagram.delete.tsx',
+        ),
       ]),
     ]),
 
-    ...prefix('reminders', [
-      layout('./routes/reminders/layout.tsx', [
-        index('./routes/reminders/index.tsx'),
+    ...prefix('daily-notes', [
+      layout('./routes/daily-notes/layout.tsx', [
+        index('./routes/daily-notes/index.tsx'),
       ]),
     ]),
 
@@ -68,6 +82,7 @@ export default [
         route(':memoId/position', './routes/memos/api.memo.position.tsx'),
       ]),
       ...prefix('events', [route(':eventId', './routes/events/api.event.tsx')]),
+      route('collab-token', './routes/network-diagrams/api.collab-token.tsx'),
     ]),
   ]),
 ] satisfies RouteConfig

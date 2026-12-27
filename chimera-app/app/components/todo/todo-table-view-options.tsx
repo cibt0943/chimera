@@ -25,7 +25,7 @@ export function TodoTableViewOptions<TData>({
       <DropdownMenuTrigger render={<Button variant="outline" />}>
         <LuSettings2 /> {t('task.message.view_settings')}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[150px]">
+      <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuLabel>
             {t('task.message.select_columns')}
