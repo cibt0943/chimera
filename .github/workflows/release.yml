@@ -1,21 +1,79 @@
 name: Release & Deploy
 permissions:
   contents: read
+  pull-requests: read
 
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      version:
+        description: リリースするバージョン（例 0.10.0）
+        required: true
+        type: string
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
 
 jobs:
-  # --- Deploy: どのブランチでもmainにマージされたら実行 ---
-  deploy:
-    if: github.event.pull_request.merged == true
+  prepare:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    concurrency:
-      group: production-deploy
-      cancel-in-progress: false
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Determine release version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version=""
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            version="$INPUT_VERSION"
+            if [ -z "$version" ]; then
+              echo "リリースするバージョンを指定してください。" >&2
+              exit 1
+            fi
+          else
+            subject="$(git log -1 --format=%s)"
+            parents="$(git cat-file -p HEAD | grep -c '^parent ' || true)"
+            direct_merge="^Merge branch 'release/([^']+)'$"
+            if [ "$parents" -ge 2 ] && [[ "$subject" =~ $direct_merge ]]; then
+              version="${BASH_REMATCH[1]}"
+            else
+              branches="$(gh api --paginate --slurp "repos/$REPOSITORY/commits/$COMMIT_SHA/pulls" |
+                jq -r --arg sha "$COMMIT_SHA" '
+                  [ .[][] | select(.merged_at != null and .base.ref == "main" and
+                    .merge_commit_sha == $sha and (.head.ref | startswith("release/"))) |
+                    .head.ref ] | unique |
+                  if length > 1 then error("複数のリリース PR が見つかりました") else .[] end
+                ')"
+              if [ -n "$branches" ]; then
+                version="${branches#release/}"
+              fi
+            fi
+          fi
+
+          if [ -n "$version" ] && ! git check-ref-format "refs/tags/v$version"; then
+            echo "無効なリリースバージョンです。" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # --- Deploy: main への push または手動実行 ---
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -30,14 +88,12 @@ jobs:
           fi
 
       - name: Checkout Repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+        uses: actions/checkout@v6
 
       - name: Set up Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: 2.78.1
+          version: 2.122.1
 
       - name: Supabase Link
         run: supabase link --project-ref $SUPABASE_PROJECT_ID
@@ -52,31 +108,22 @@ jobs:
         working-directory: chimera-app
         run: flyctl deploy --remote-only
 
-  # --- Release: release/ ブランチのマージ時のみ、デプロイ成功後に実行 ---
+  # --- Release: リリースバージョンが指定された場合のみ、デプロイ成功後に実行 ---
   create-release:
-    needs: deploy
-    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/')
+    needs: [prepare, deploy]
+    if: needs.prepare.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0
-
-      - name: Get version from branch name
-        id: version
-        env:
-          BRANCH: ${{ github.event.pull_request.head.ref }}
-        run: |
-          VERSION="${BRANCH#release/}"
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Create Git tag
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -87,7 +134,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: "v${{ steps.version.outputs.version }}"
-          name: "v${{ steps.version.outputs.version }}"
+          tag_name: "v${{ needs.prepare.outputs.version }}"
+          name: "v${{ needs.prepare.outputs.version }}"
           generate_release_notes: true # PRのタイトルからリリースノートを自動生成
 
