@@ -21,6 +21,7 @@ import {
   DAILY_NOTE_URL,
   NETWORK_DIAGRAM_URL,
 } from '~/constants'
+import { isNetworkDiagramsEnabled } from '~/lib/network-diagrams'
 
 export const FuncMenuList = [
   { title: 'todo.menu_label', url: TODO_URL, icon: LuListTodo },
@@ -51,7 +52,10 @@ export function SidebarFuncMenu() {
     <SidebarGroup>
       <SidebarGroupContent>
         <SidebarMenu>
-          {FuncMenuList.map((item) => (
+          {FuncMenuList.filter(
+            (item) =>
+              isNetworkDiagramsEnabled() || item.url !== NETWORK_DIAGRAM_URL,
+          ).map((item) => (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 isActive={isActive(item.url)}

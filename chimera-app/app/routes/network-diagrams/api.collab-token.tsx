@@ -2,15 +2,17 @@
 import jwt from 'jsonwebtoken'
 import { isAuthenticated } from '~/lib/auth/auth-middleware'
 import { getNetworkDiagram } from '~/models/network-diagram.server'
+import { requireNetworkDiagrams } from '~/lib/network-diagrams.server'
 import type { Route } from './+types/api.collab-token'
 
-const COLLAB_JWT_SECRET = process.env.COLLAB_JWT_SECRET
-
-if (!COLLAB_JWT_SECRET) {
-  throw new Error('Missing COLLAB_JWT_SECRET environment variable')
-}
+export const middleware = [requireNetworkDiagrams]
 
 export async function loader({ request }: Route.LoaderArgs) {
+  const COLLAB_JWT_SECRET = process.env.COLLAB_JWT_SECRET
+  if (!COLLAB_JWT_SECRET) {
+    throw new Error('Missing COLLAB_JWT_SECRET environment variable')
+  }
+
   const loginInfo = await isAuthenticated(request)
 
   const url = new URL(request.url)
